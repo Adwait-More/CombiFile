@@ -609,3 +609,455 @@ label:hover {
 
 #file-input { display: none; }
 #folder-input { display: none; }
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE STYLES
+   ═══════════════════════════════════════════════════════════ */
+
+/* Mobile Menu Toggle Button */
+.mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 1001;
+    width: 48px;
+    height: 48px;
+    background: rgba(20, 20, 35, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.mobile-menu-toggle:hover {
+    background: rgba(124, 156, 255, 0.2);
+    border-color: rgba(124, 156, 255, 0.4);
+    transform: scale(1.05);
+}
+
+.mobile-menu-toggle span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: #c8c8d8;
+    border-radius: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mobile-menu-toggle.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.mobile-menu-toggle.active span:nth-child(2) {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.mobile-menu-toggle.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Mobile Overlay */
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mobile-overlay.active {
+    opacity: 1;
+}
+
+/* Tablet Styles (768px - 1024px) */
+@media (max-width: 1024px) {
+    .sidebar {
+        width: 260px;
+        min-width: 260px;
+        padding: 20px 16px;
+    }
+    
+    .main-header,
+    .status-bar {
+        padding: 16px 20px;
+    }
+    
+    .list-header,
+    .file-item {
+        padding: 0 20px;
+    }
+}
+
+/* Mobile Styles (max-width: 768px) */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* Show mobile menu toggle */
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    /* Sidebar becomes a slide-out menu */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 85%;
+        max-width: 320px;
+        height: 100vh;
+        height: 100dvh; /* Dynamic viewport height for mobile */
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1000;
+        box-shadow: 4px 0 32px rgba(0, 0, 0, 0.5);
+        border-radius: 0 !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 24px;
+        padding-bottom: 24px;
+    }
+
+    /* Adjust 3D scene for mobile */
+    #scene-container {
+        z-index: -2;
+    }
+    
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    .mobile-overlay {
+        display: block;
+        z-index: 999;
+    }
+
+    /* Main content takes full width */
+    .main {
+        width: 100%;
+        height: 100vh;
+        height: 100dvh; /* Dynamic viewport height for mobile */
+        padding-top: 72px; /* Space for mobile toggle button */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Adjust header and status bar */
+    .main-header {
+        margin: 0 12px 12px 12px;
+        border-radius: 12px;
+        padding: 14px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .status-bar {
+        margin: 0 12px 12px 12px;
+        border-radius: 12px;
+        padding: 12px 16px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: auto;
+        min-height: 44px;
+    }
+    
+    .main-header-title {
+        font-size: 13px;
+    }
+    
+    .main-header-count {
+        align-self: flex-end;
+        font-size: 12px;
+    }
+    
+    /* Adjust list header */
+    .list-header {
+        margin: 0 12px;
+        padding: 0 16px;
+        height: 36px;
+    }
+    
+    .list-header span {
+        font-size: 9px;
+    }
+    
+    /* File items - make touch-friendly */
+    .file-item {
+        height: 56px;
+        padding: 0 16px;
+        margin: 4px 12px;
+        gap: 10px;
+        border-radius: 8px;
+    }
+    
+    .file-reorder {
+        width: 12px;
+        margin-right: 2px;
+    }
+    
+    .file-reorder button {
+        font-size: 12px;
+        padding: 4px 0;
+        min-height: 20px;
+    }
+    
+    .file-check {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+    }
+    
+    .file-name {
+        font-size: 12px;
+    }
+    
+    .file-ext {
+        width: 70px;
+        font-size: 10px;
+        padding: 5px 0;
+    }
+    
+    .file-remove {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    .status-text {
+        font-size: 11px;
+    }
+    
+    .status-info {
+        font-size: 10px;
+    }
+    
+    /* Drop zone */
+    .drop-zone {
+        inset: 12px;
+        top: 84px; /* Account for toggle button */
+        border-radius: 16px;
+    }
+    
+    .drop-zone-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+    
+    .drop-zone-text {
+        font-size: 18px;
+    }
+    
+    /* File list */
+    .file-list {
+        padding: 4px 0;
+        flex: 1;
+        min-height: 0; /* Fix flex overflow on mobile */
+    }
+    
+    .file-list-empty {
+        font-size: 14px;
+    }
+    
+    .file-list-empty-sub {
+        font-size: 11px;
+    }
+}
+
+/* Small Mobile Styles (max-width: 480px) */
+@media (max-width: 480px) {
+    .sidebar {
+        width: 90%;
+        max-width: 280px;
+        padding: 18px 14px;
+    }
+    
+    .sidebar-title {
+        font-size: 20px;
+        margin-bottom: 14px;
+    }
+    
+    .sidebar button, .sidebar .s-btn {
+        height: 44px;
+        font-size: 14px;
+        min-height: 44px; /* Better touch targets */
+    }
+    
+    .sidebar .btn-accent {
+        height: 48px;
+        font-size: 15px;
+        min-height: 48px;
+    }
+    
+    .s-input,
+    .s-select {
+        height: 44px;
+        font-size: 16px; /* Prevents iOS zoom */
+        min-height: 44px;
+    }
+    
+    .main {
+        padding-top: 68px;
+    }
+    
+    .main-header {
+        margin: 0 8px 8px 8px;
+        padding: 12px 14px;
+    }
+    
+    .status-bar {
+        margin: 0 8px 8px 8px;
+        padding: 10px 14px;
+    }
+    
+    .main-header-title {
+        font-size: 12px;
+    }
+    
+    /* Hide column labels on very small screens */
+    .list-header {
+        display: none;
+    }
+    
+    /* File list adjustments */
+    .file-list {
+        flex: 1;
+        min-height: 0;
+    }
+    
+    /* Compact file items */
+    .file-item {
+        height: 52px;
+        gap: 8px;
+        padding: 0 12px;
+        margin: 3px 8px;
+        border-radius: 8px;
+    }
+    
+    .file-reorder {
+        width: 10px;
+        margin-right: 0;
+    }
+    
+    .file-reorder button {
+        font-size: 11px;
+        padding: 3px 0;
+    }
+    
+    .file-check {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+    }
+    
+    .file-name {
+        font-size: 11px;
+    }
+    
+    .file-ext {
+        width: 60px;
+        font-size: 9px;
+        padding: 4px 0;
+    }
+    
+    .file-remove {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 16px;
+    }
+    
+    .lh-ext {
+        width: 60px;
+    }
+    
+    /* Drop zone for small screens */
+    .drop-zone {
+        inset: 8px;
+        top: 76px;
+    }
+    
+    /* Mobile toggle button */
+    .mobile-menu-toggle {
+        width: 44px;
+        height: 44px;
+        top: 12px;
+        left: 12px;
+    }
+}
+
+/* Landscape Mobile Optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+    .sidebar {
+        width: 50%;
+        max-width: 360px;
+    }
+    
+    .main {
+        padding-top: 68px;
+    }
+    
+    .main-header {
+        margin-top: 0;
+    }
+    
+    .mobile-menu-toggle {
+        top: 12px;
+        left: 12px;
+        width: 44px;
+        height: 44px;
+    }
+    
+    .drop-zone {
+        top: 80px;
+    }
+}
+
+/* Fix for iOS Safari viewport height issues */
+@supports (-webkit-touch-callout: none) {
+    .sidebar,
+    .main {
+        height: -webkit-fill-available;
+    }
+}
+
+/* Fix for safe area insets on notched devices */
+@supports (padding: max(0px)) {
+    @media (max-width: 768px) {
+        .sidebar {
+            padding-left: max(14px, env(safe-area-inset-left));
+            padding-right: max(14px, env(safe-area-inset-right));
+            padding-bottom: max(24px, env(safe-area-inset-bottom));
+        }
+        
+        .mobile-menu-toggle {
+            top: max(16px, env(safe-area-inset-top));
+            left: max(16px, env(safe-area-inset-left));
+        }
+        
+        .status-bar {
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+        
+        .drop-zone {
+            bottom: max(12px, env(safe-area-inset-bottom));
+        }
+    }
+}

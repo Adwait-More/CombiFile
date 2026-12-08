@@ -9,3 +9,5 @@ dist/
 .env.*
 preview.png
 smoke_preview.png
+.vercel
+.env*

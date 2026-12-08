@@ -360,6 +360,88 @@ function observeFileList() {
 }
 
 // ═══════════════════════════════════════════════════════════
+// MOBILE MENU FUNCTIONALITY
+// ═══════════════════════════════════════════════════════════
+
+function initMobileMenu() {
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    const overlay = document.getElementById('mobile-overlay');
+    
+    if (!menuToggle || !sidebar || !overlay) return;
+    
+    // Toggle menu on button click
+    menuToggle.addEventListener('click', () => {
+        const isOpen = sidebar.classList.contains('mobile-open');
+        
+        if (isOpen) {
+            closeMobileMenu();
+        } else {
+            openMobileMenu();
+        }
+    });
+    
+    // Close menu when overlay is clicked
+    overlay.addEventListener('click', () => {
+        closeMobileMenu();
+    });
+    
+    // Close menu when clicking sidebar buttons (for better UX)
+    const sidebarButtons = sidebar.querySelectorAll('button');
+    sidebarButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            // Delay closing to allow button action to complete
+            setTimeout(() => {
+                if (window.innerWidth <= 768) {
+                    closeMobileMenu();
+                }
+            }, 150);
+        });
+    });
+    
+    // Close menu on window resize if it goes above mobile breakpoint
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (window.innerWidth > 768) {
+                closeMobileMenu();
+            }
+        }, 150);
+    });
+    
+    // Prevent body scroll when menu is open
+    function preventBodyScroll(prevent) {
+        if (prevent) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
+    }
+    
+    function openMobileMenu() {
+        sidebar.classList.add('mobile-open');
+        overlay.classList.add('active');
+        menuToggle.classList.add('active');
+        preventBodyScroll(true);
+    }
+    
+    function closeMobileMenu() {
+        sidebar.classList.remove('mobile-open');
+        overlay.classList.remove('active');
+        menuToggle.classList.remove('active');
+        preventBodyScroll(false);
+    }
+    
+    // Handle escape key to close menu
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+            closeMobileMenu();
+        }
+    });
+}
+
+// ═══════════════════════════════════════════════════════════
 // INITIALIZE ALL ENHANCEMENTS
 // ═══════════════════════════════════════════════════════════
 
@@ -383,6 +465,9 @@ function initEnhancedUI() {
     
     // Observe file list for dynamic content
     observeFileList();
+    
+    // Initialize mobile menu
+    initMobileMenu();
     
     // Add ripple effect to all existing buttons
     const buttons = document.querySelectorAll('button, .s-btn');

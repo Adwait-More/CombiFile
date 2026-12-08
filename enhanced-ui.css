@@ -506,3 +506,121 @@ button,
     will-change: transform;
     transform: translateZ(0);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE ENHANCEMENTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* Mobile optimizations for glassmorphism */
+@media (max-width: 768px) {
+    /* Reduce backdrop blur on mobile for performance */
+    .sidebar,
+    .main-header,
+    .status-bar,
+    .drop-zone,
+    .s-input,
+    .s-select,
+    button {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+    
+    /* Optimize sidebar for mobile */
+    .sidebar {
+        background: rgba(20, 20, 35, 0.98);
+    }
+    
+    /* Increase touch target sizes */
+    .sidebar button,
+    .sidebar .s-btn {
+        min-height: 48px;
+        font-size: 14px;
+        border-radius: 10px;
+        padding: 0 16px;
+    }
+    
+    .sidebar .btn-accent {
+        min-height: 52px;
+        font-size: 15px;
+    }
+    
+    /* Improve input touch interaction */
+    .s-input,
+    .s-select {
+        min-height: 48px;
+        font-size: 16px; /* Prevents zoom on iOS */
+        border-radius: 10px;
+    }
+    
+    /* Optimize file items for touch */
+    .file-check {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+    }
+    
+    .file-remove {
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 8px;
+    }
+    
+    /* Adjust toast position for mobile */
+    .toast-container {
+        top: 84px;
+        right: 12px;
+        left: 12px;
+    }
+    
+    .toast {
+        min-width: unset;
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+    
+    /* Reduce animation complexity on mobile */
+    .sidebar button:hover::before {
+        opacity: 0.5;
+    }
+    
+    /* Simplify hover effects on touch devices */
+    @media (hover: none) {
+        .sidebar button:hover {
+            transform: none;
+        }
+        
+        .file-item:hover {
+            transform: none;
+        }
+        
+        .file-remove:hover {
+            transform: scale(1.05);
+        }
+    }
+}
+
+/* Small mobile optimizations */
+@media (max-width: 480px) {
+    .toast {
+        font-size: 12px;
+        padding: 12px 14px;
+    }
+    
+    .toast-icon {
+        font-size: 18px;
+    }
+    
+    .sidebar-label {
+        font-size: 9px;
+    }
+    
+    /* Further reduce blur for performance on small devices */
+    .sidebar,
+    .main-header,
+    .status-bar {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+}
