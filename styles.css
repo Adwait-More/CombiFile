@@ -739,7 +739,12 @@ label:hover {
     }
     
     .sidebar.mobile-open {
-        transform: translateX(0);
+        transform: translateX(0) translateZ(0);
+    }
+    
+    /* Ensure sidebar stays hidden with hardware acceleration */
+    .sidebar:not(.mobile-open) {
+        transform: translateX(-100%) translateZ(0);
     }
 
     .mobile-overlay {

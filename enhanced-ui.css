@@ -494,7 +494,6 @@ select:focus-visible {
 }
 
 /* Performance Optimization - Hardware Acceleration */
-.sidebar,
 .main-header,
 .status-bar,
 .drop-zone,
@@ -505,6 +504,11 @@ button,
 .s-select {
     will-change: transform;
     transform: translateZ(0);
+}
+
+/* Sidebar gets hardware acceleration without overriding mobile transforms */
+.sidebar {
+    will-change: transform;
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar UI Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .test-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .test-header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .test-header p {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .test-results {
+            padding: 30px;
+        }
+
+        .test-summary {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .summary-card.total {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+        }
+
+        .summary-card.passed {
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+        }
+
+        .summary-card.failed {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+        }
+
+        .summary-card h3 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+
+        .summary-card p {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .test-item {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .test-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-item.passed {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .test-item.failed {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .test-header-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .test-status {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .test-item.passed .test-status {
+            background: #10b981;
+            color: white;
+        }
+
+        .test-item.failed .test-status {
+            background: #ef4444;
+            color: white;
+        }
+
+        .test-name {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .test-duration {
+            font-size: 12px;
+            color: #64748b;
+            font-family: 'Courier New', monospace;
+        }
+
+        .test-description {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-left: 45px;
+        }
+
+        .test-error {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fee;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #c00;
+            font-family: 'Courier New', monospace;
+            margin-left: 45px;
+        }
+
+        .iframe-container {
+            margin-top: 30px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .iframe-header {
+            background: #f1f5f9;
+            padding: 15px;
+            border-bottom: 2px solid #cbd5e1;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        .run-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .run-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .run-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧪 Sidebar UI Test Suite</h1>
+            <p>Automated testing for sidebar toggle functionality</p>
+        </div>
+
+        <div class="test-results">
+            <div class="test-summary">
+                <div class="summary-card total">
+                    <h3 id="total-tests">0</h3>
+                    <p>Total Tests</p>
+                </div>
+                <div class="summary-card passed">
+                    <h3 id="passed-tests">0</h3>
+                    <p>Passed</p>
+                </div>
+                <div class="summary-card failed">
+                    <h3 id="failed-tests">0</h3>
+                    <p>Failed</p>
+                </div>
+            </div>
+
+            <button class="run-button" onclick="runTests()">▶ Run Tests</button>
+
+            <div id="test-list" class="loading">Loading tests</div>
+
+            <div class="iframe-container">
+                <div class="iframe-header">📱 Live Application Preview</div>
+                <iframe id="app-frame" src="index.html"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tests = [];
+        let testResults = [];
+
+        // Test framework
+        class Test {
+            constructor(name, description, testFn) {
+                this.name = name;
+                this.description = description;
+                this.testFn = testFn;
+                this.passed = false;
+                this.error = null;
+                this.duration = 0;
+            }
+
+            async run(iframe) {
+                const startTime = performance.now();
+                try {
+                    await this.testFn(iframe);
+                    this.passed = true;
+                } catch (error) {
+                    this.passed = false;
+                    this.error = error.message;
+                } finally {
+                    this.duration = Math.round(performance.now() - startTime);
+                }
+                return this.passed;
+            }
+        }
+
+        // Helper functions
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function getComputedTransform(element) {
+            return window.getComputedStyle(element).transform;
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        // Define tests
+        tests.push(new Test(
+            'Sidebar Initial State',
+            'On mobile viewport, sidebar should be hidden by default (translateX -100%)',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                
+                assert(sidebar, 'Sidebar element not found');
+                
+                const transform = getComputedTransform(sidebar);
+                const hasTranslateX = transform.includes('matrix') || transform.includes('translate');
+                
+                // Check if sidebar has mobile-open class (should NOT have it initially)
+                assert(!sidebar.classList.contains('mobile-open'), 
+                    'Sidebar has mobile-open class on initial load');
+                
+                // Check computed transform
+                assert(hasTranslateX && transform !== 'none', 
+                    `Sidebar transform is "${transform}" - should have translateX applied`);
+            }
+        ));
+
+        tests.push(new Test(
+            'Mobile Menu Button Exists',
+            'Mobile menu toggle button should be present in the DOM',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                
+                assert(menuBtn, 'Mobile menu button not found');
+                assert(menuBtn.offsetParent !== null, 'Mobile menu button is hidden');
+            }
+        ));
+
+        tests.push(new Test(
+            'Sidebar Toggle Open',
+            'Clicking menu button should add mobile-open class and show sidebar',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                
+                // Click to open
+                menuBtn.click();
+                await sleep(400); // Wait for animation
+                
+                assert(sidebar.classList.contains('mobile-open'), 
+                    'Sidebar does not have mobile-open class after click');
+                
+                const transform = getComputedTransform(sidebar);
+                assert(transform.includes('matrix(1, 0, 0, 1, 0, 0)') || transform === 'none' || !transform.includes('-'),
+                    `Sidebar still has negative transform: ${transform}`);
+            }
+        ));
+
+        tests.push(new Test(
+            'Sidebar Toggle Close',
+            'Clicking menu button again should remove mobile-open class and hide sidebar',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                
+                // Open first
+                menuBtn.click();
+                await sleep(400);
+                
+                // Close
+                menuBtn.click();
+                await sleep(400);
+                
+                assert(!sidebar.classList.contains('mobile-open'), 
+                    'Sidebar still has mobile-open class after second click');
+            }
+        ));
+
+        tests.push(new Test(
+            'Overlay Appears with Sidebar',
+            'Mobile overlay should be visible when sidebar is open',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                const overlay = doc.querySelector('.mobile-overlay');
+                
+                assert(overlay, 'Mobile overlay element not found');
+                
+                // Open sidebar
+                menuBtn.click();
+                await sleep(400);
+                
+                const overlayStyle = window.getComputedStyle(overlay);
+                assert(overlayStyle.display !== 'none' && overlayStyle.opacity !== '0', 
+                    'Overlay is not visible when sidebar is open');
+            }
+        ));
+
+        tests.push(new Test(
+            'Overlay Click Closes Sidebar',
+            'Clicking overlay should close the sidebar',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                const overlay = doc.querySelector('.mobile-overlay');
+                
+                // Open sidebar
+                menuBtn.click();
+                await sleep(400);
+                
+                assert(sidebar.classList.contains('mobile-open'), 'Sidebar not open before overlay click');
+                
+                // Click overlay
+                overlay.click();
+                await sleep(400);
+                
+                assert(!sidebar.classList.contains('mobile-open'), 
+                    'Sidebar still open after overlay click');
+            }
+        ));
+
+        tests.push(new Test(
+            'CSS Transform Consistency',
+            'Sidebar transform should combine translateX and translateZ without conflicts',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                const menuBtn = doc.querySelector('.mobile-menu-toggle');
+                
+                // Test closed state
+                const closedTransform = getComputedTransform(sidebar);
+                assert(closedTransform !== 'none', 'No transform applied to closed sidebar');
+                
+                // Test open state
+                menuBtn.click();
+                await sleep(400);
+                const openTransform = getComputedTransform(sidebar);
+                
+                assert(closedTransform !== openTransform, 
+                    'Transform did not change between closed and open states');
+            }
+        ));
+
+        tests.push(new Test(
+            'No Visual Glitches',
+            'Sidebar should not be partially visible when closed',
+            async (iframe) => {
+                const doc = iframe.contentDocument;
+                const sidebar = doc.querySelector('.sidebar');
+                
+                await sleep(100); // Let initial render settle
+                
+                const rect = sidebar.getBoundingClientRect();
+                
+                // On closed state, sidebar should be completely off-screen (right edge at or before 0)
+                assert(rect.right <= 1, 
+                    `Sidebar is partially visible: right edge at ${rect.right}px (should be <= 0)`);
+            }
+        ));
+
+        // Run all tests
+        async function runTests() {
+            const iframe = document.getElementById('app-frame');
+            const listContainer = document.getElementById('test-list');
+            
+            listContainer.innerHTML = '<div class="loading">Running tests</div>';
+            
+            // Reload iframe to reset state
+            iframe.src = iframe.src;
+            await new Promise(resolve => {
+                iframe.onload = resolve;
+            });
+            
+            // Wait for app to initialize
+            await sleep(1000);
+            
+            testResults = [];
+            
+            for (const test of tests) {
+                await test.run(iframe);
+                testResults.push(test);
+                renderResults();
+            }
+        }
+
+        function renderResults() {
+            const listContainer = document.getElementById('test-list');
+            const totalEl = document.getElementById('total-tests');
+            const passedEl = document.getElementById('passed-tests');
+            const failedEl = document.getElementById('failed-tests');
+            
+            const passed = testResults.filter(t => t.passed).length;
+            const failed = testResults.filter(t => !t.passed).length;
+            
+            totalEl.textContent = testResults.length;
+            passedEl.textContent = passed;
+            failedEl.textContent = failed;
+            
+            listContainer.innerHTML = testResults.map(test => `
+                <div class="test-item ${test.passed ? 'passed' : 'failed'}">
+                    <div class="test-header-row">
+                        <div class="test-status">${test.passed ? '✓' : '✗'}</div>
+                        <div class="test-name">${test.name}</div>
+                        <div class="test-duration">${test.duration}ms</div>
+                    </div>
+                    <div class="test-description">${test.description}</div>
+                    ${test.error ? `<div class="test-error">❌ ${test.error}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(runTests, 500);
+        });
+    </script>
+</body>
+</html>

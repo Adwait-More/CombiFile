@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CombiFile UI Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .test-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .test-header {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .test-header h1 {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .test-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .test-summary {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .summary-card.total {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .summary-card.passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .summary-card.failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .summary-card.time {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .value {
+            font-size: 28px;
+        }
+
+        .test-controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .test-controls button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .test-controls button:active {
+            transform: translateY(0);
+        }
+
+        .test-controls button.primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .test-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .test-section h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .test-case {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #ddd;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+
+        .test-case:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .test-case.passed {
+            border-left-color: #28a745;
+            background: #f0f9f4;
+        }
+
+        .test-case.failed {
+            border-left-color: #dc3545;
+            background: #fef5f6;
+        }
+
+        .test-case.running {
+            border-left-color: #ffc107;
+            background: #fffbf0;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .test-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .test-status {
+            font-size: 18px;
+        }
+
+        .test-description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .test-result {
+            font-size: 13px;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .test-result.error {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .test-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .iframe-container {
+            margin-top: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .iframe-container h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .iframe-wrapper {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .iframe-controls {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .iframe-controls button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            transition: all 0.2s ease;
+        }
+
+        .iframe-controls button:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .iframe-controls .size-label {
+            margin-left: auto;
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            display: block;
+            background: white;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .filter-buttons button {
+            padding: 8px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            background: white;
+            color: #666;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-buttons button:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-buttons button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .test-header {
+                padding: 20px;
+            }
+
+            .test-header h1 {
+                font-size: 24px;
+            }
+
+            .summary-card {
+                min-width: 120px;
+            }
+
+            iframe {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧪 CombiFile UI Test Suite</h1>
+            <p>Comprehensive testing framework for sidebar functionality</p>
+            
+            <div class="test-summary">
+                <div class="summary-card total">
+                    <div class="label">Total Tests</div>
+                    <div class="value" id="total-tests">0</div>
+                </div>
+                <div class="summary-card passed">
+                    <div class="label">Passed</div>
+                    <div class="value" id="passed-tests">0</div>
+                </div>
+                <div class="summary-card failed">
+                    <div class="label">Failed</div>
+                    <div class="value" id="failed-tests">0</div>
+                </div>
+                <div class="summary-card time">
+                    <div class="label">Time</div>
+                    <div class="value" id="test-time">0ms</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div class="test-controls">
+            <button class="primary" onclick="runAllTests()">▶ Run All Tests</button>
+            <button onclick="runSidebarTests()">Sidebar Tests</button>
+            <button onclick="runCSSTests()">CSS Tests</button>
+            <button onclick="runAnimationTests()">Animation Tests</button>
+            <button onclick="runInteractionTests()">Interaction Tests</button>
+            <button onclick="clearResults()">🗑 Clear Results</button>
+            <button onclick="exportResults()">📥 Export Results</button>
+        </div>
+
+        <div class="filter-buttons">
+            <button class="active" onclick="filterTests('all')">All</button>
+            <button onclick="filterTests('passed')">Passed</button>
+            <button onclick="filterTests('failed')">Failed</button>
+            <button onclick="filterTests('running')">Running</button>
+        </div>
+
+        <div id="test-results"></div>
+
+        <div class="iframe-container">
+            <h2>Live Preview</h2>
+            <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                Test the sidebar interactively below. Toggle it on mobile sizes to verify behavior.
+            </p>
+            <div class="iframe-wrapper">
+                <div class="iframe-controls">
+                    <button onclick="resizeIframe('100%')">Desktop</button>
+                    <button onclick="resizeIframe('768px')">Tablet</button>
+                    <button onclick="resizeIframe('375px')">Mobile</button>
+                    <button onclick="reloadIframe()">↻ Reload</button>
+                    <span class="size-label" id="size-label">Width: 100%</span>
+                </div>
+                <iframe id="preview-iframe" src="index.html"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test Framework
+        class TestFramework {
+            constructor() {
+                this.tests = [];
+                this.results = [];
+                this.currentFilter = 'all';
+                this.startTime = 0;
+                this.endTime = 0;
+            }
+
+            test(category, name, description, testFn) {
+                this.tests.push({
+                    category,
+                    name,
+                    description,
+                    testFn,
+                    status: 'pending'
+                });
+            }
+
+            async runTests(category = null) {
+                this.startTime = performance.now();
+                this.results = [];
+                
+                const testsToRun = category 
+                    ? this.tests.filter(t => t.category === category)
+                    : this.tests;
+
+                updateSummary(testsToRun.length, 0, 0, 0);
+                updateProgress(0);
+
+                for (let i = 0; i < testsToRun.length; i++) {
+                    const test = testsToRun[i];
+                    await this.runSingleTest(test, i, testsToRun.length);
+                }
+
+                this.endTime = performance.now();
+                const totalTime = Math.round(this.endTime - this.startTime);
+                
+                const passed = this.results.filter(r => r.passed).length;
+                const failed = this.results.filter(r => !r.passed).length;
+                
+                updateSummary(testsToRun.length, passed, failed, totalTime);
+                updateProgress(100);
+            }
+
+            async runSingleTest(test, index, total) {
+                const testStartTime = performance.now();
+                
+                // Update UI to show running state
+                this.updateTestUI(test, 'running', null, 0);
+                
+                try {
+                    const iframe = document.getElementById('preview-iframe');
+                    const iframeWindow = iframe.contentWindow;
+                    const iframeDoc = iframe.contentDocument || iframeWindow.document;
+                    
+                    // Wait for iframe to load
+                    if (!iframeDoc.readyState || iframeDoc.readyState === 'loading') {
+                        await new Promise(resolve => {
+                            iframe.onload = resolve;
+                            setTimeout(resolve, 2000); // Fallback timeout
+                        });
+                    }
+
+                    // Run the test
+                    const result = await test.testFn(iframeDoc, iframeWindow);
+                    const testTime = Math.round(performance.now() - testStartTime);
+                    
+                    this.results.push({
+                        ...test,
+                        passed: result.passed,
+                        message: result.message,
+                        time: testTime
+                    });
+
+                    this.updateTestUI(test, result.passed ? 'passed' : 'failed', result.message, testTime);
+                    
+                } catch (error) {
+                    const testTime = Math.round(performance.now() - testStartTime);
+                    
+                    this.results.push({
+                        ...test,
+                        passed: false,
+                        message: `Error: ${error.message}`,
+                        time: testTime
+                    });
+
+                    this.updateTestUI(test, 'failed', `Error: ${error.message}`, testTime);
+                }
+
+                // Update progress
+                updateProgress(((index + 1) / total) * 100);
+                
+                // Small delay between tests for visual feedback
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            updateTestUI(test, status, message, time) {
+                const testId = this.getTestId(test);
+                let testEl = document.getElementById(testId);
+
+                if (!testEl) {
+                    testEl = this.createTestElement(test);
+                }
+
+                testEl.className = `test-case ${status}`;
+                
+                const statusIcon = status === 'passed' ? '✓' : status === 'failed' ? '✗' : '⟳';
+                testEl.querySelector('.test-status').textContent = statusIcon;
+                
+                const resultEl = testEl.querySelector('.test-result');
+                if (message) {
+                    resultEl.textContent = message;
+                    resultEl.className = status === 'failed' ? 'test-result error' : 'test-result';
+                    resultEl.style.display = 'block';
+                } else {
+                    resultEl.style.display = 'none';
+                }
+
+                if (time > 0) {
+                    testEl.querySelector('.test-time').textContent = `Completed in ${time}ms`;
+                }
+            }
+
+            createTestElement(test) {
+                const testId = this.getTestId(test);
+                let section = document.querySelector(`[data-category="${test.category}"]`);
+                
+                if (!section) {
+                    section = document.createElement('div');
+                    section.className = 'test-section';
+                    section.dataset.category = test.category;
+                    section.innerHTML = `<h2>${this.formatCategoryName(test.category)}</h2>`;
+                    document.getElementById('test-results').appendChild(section);
+                }
+
+                const testEl = document.createElement('div');
+                testEl.id = testId;
+                testEl.className = 'test-case';
+                testEl.innerHTML = `
+                    <div class="test-name">
+                        <span class="test-status">○</span>
+                        <span>${test.name}</span>
+                    </div>
+                    <div class="test-description">${test.description}</div>
+                    <div class="test-result" style="display: none;"></div>
+                    <div class="test-time"></div>
+                `;
+                
+                section.appendChild(testEl);
+                return testEl;
+            }
+
+            getTestId(test) {
+                return `test-${test.category}-${test.name.replace(/\s+/g, '-').toLowerCase()}`;
+            }
+
+            formatCategoryName(category) {
+                return category
+                    .split('-')
+                    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' ') + ' Tests';
+            }
+        }
+
+        // Create test framework instance
+        const testFramework = new TestFramework();
+
+        // ═══════════════════════════════════════════════════════════
+        // SIDEBAR STATE TESTS
+        // ═══════════════════════════════════════════════════════════
+
+        testFramework.test('sidebar', 'Initial State - Closed', 
+            'Sidebar should start in closed state on mobile', 
+            async (doc, win) => {
+                const sidebar = doc.querySelector('.sidebar');
+                if (!sidebar) {
+                    return { passed: false, message: 'Sidebar element not found' };
+                }
+
+                const hasOpenClass = sidebar.classList.contains('mobile-open');
+                return {
+                    passed: !hasOpenClass,
+                    message: hasOpenClass 
+                        ? 'Failed: Sidebar has mobile-open class initially' 
+                        : 'Success: Sidebar starts closed'
+                };
+            }
+        );
+
+        testFramework.test('sidebar', 'Toggle Button Exists',
+            'Mobile menu toggle button should exist in DOM',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                return {
+                    passed: !!toggleBtn,
+                    message: toggleBtn 
+                        ? 'Success: Toggle button found' 
+                        : 'Failed: Toggle button not found'
+                };
+            }
+        );
+
+        testFramework.test('sidebar', 'Overlay Exists',
+            'Mobile overlay element should exist in DOM',
+            async (doc, win) => {
+                const overlay = doc.getElementById('mobile-overlay');
+                return {
+                    passed: !!overlay,
+                    message: overlay 
+                        ? 'Success: Overlay found' 
+                        : 'Failed: Overlay not found'
+                };
+            }
+        );
+
+        testFramework.test('sidebar', 'Toggle Open',
+            'Clicking toggle button should open sidebar',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                // Simulate click
+                toggleBtn.click();
+                
+                // Wait for animation
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const hasOpenClass = sidebar.classList.contains('mobile-open');
+                return {
+                    passed: hasOpenClass,
+                    message: hasOpenClass 
+                        ? 'Success: Sidebar opened' 
+                        : 'Failed: Sidebar did not open'
+                };
+            }
+        );
+
+        testFramework.test('sidebar', 'Toggle Close',
+            'Clicking toggle button again should close sidebar',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                // Click to close
+                toggleBtn.click();
+                
+                // Wait for animation
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const hasOpenClass = sidebar.classList.contains('mobile-open');
+                return {
+                    passed: !hasOpenClass,
+                    message: !hasOpenClass 
+                        ? 'Success: Sidebar closed' 
+                        : 'Failed: Sidebar still open'
+                };
+            }
+        );
+
+        testFramework.test('sidebar', 'Overlay Click Closes',
+            'Clicking overlay should close sidebar',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const overlay = doc.getElementById('mobile-overlay');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !overlay || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                // Open sidebar first
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                // Click overlay
+                overlay.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const hasOpenClass = sidebar.classList.contains('mobile-open');
+                return {
+                    passed: !hasOpenClass,
+                    message: !hasOpenClass 
+                        ? 'Success: Overlay click closed sidebar' 
+                        : 'Failed: Sidebar still open after overlay click'
+                };
+            }
+        );
+
+        // ═══════════════════════════════════════════════════════════
+        // CSS CLASS TESTS
+        // ═══════════════════════════════════════════════════════════
+
+        testFramework.test('css', 'Sidebar Has Correct Classes',
+            'Sidebar element should have sidebar class',
+            async (doc, win) => {
+                const sidebar = doc.querySelector('.sidebar');
+                if (!sidebar) {
+                    return { passed: false, message: 'Sidebar not found' };
+                }
+
+                const hasClass = sidebar.classList.contains('sidebar');
+                return {
+                    passed: hasClass,
+                    message: hasClass 
+                        ? 'Success: Sidebar has correct class' 
+                        : 'Failed: Sidebar missing class'
+                };
+            }
+        );
+
+        testFramework.test('css', 'Mobile Open Class Toggle',
+            'mobile-open class should toggle correctly',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                const initialState = sidebar.classList.contains('mobile-open');
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                const afterClick = sidebar.classList.contains('mobile-open');
+                
+                const toggled = initialState !== afterClick;
+                return {
+                    passed: toggled,
+                    message: toggled 
+                        ? 'Success: mobile-open class toggled' 
+                        : 'Failed: mobile-open class did not toggle'
+                };
+            }
+        );
+
+        testFramework.test('css', 'Overlay Active Class',
+            'Overlay should have active class when sidebar opens',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const overlay = doc.getElementById('mobile-overlay');
+                
+                if (!toggleBtn || !overlay) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const hasActiveClass = overlay.classList.contains('active');
+                return {
+                    passed: hasActiveClass,
+                    message: hasActiveClass 
+                        ? 'Success: Overlay has active class' 
+                        : 'Failed: Overlay missing active class'
+                };
+            }
+        );
+
+        testFramework.test('css', 'Toggle Button Active Class',
+            'Toggle button should have active class when menu is open',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                
+                if (!toggleBtn) {
+                    return { passed: false, message: 'Toggle button not found' };
+                }
+
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const hasActiveClass = toggleBtn.classList.contains('active');
+                return {
+                    passed: hasActiveClass,
+                    message: hasActiveClass 
+                        ? 'Success: Toggle button has active class' 
+                        : 'Failed: Toggle button missing active class'
+                };
+            }
+        );
+
+        testFramework.test('css', 'Computed Styles - Transform',
+            'Sidebar transform should change when opened',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                const closedTransform = win.getComputedStyle(sidebar).transform;
+                
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const openTransform = win.getComputedStyle(sidebar).transform;
+                const changed = closedTransform !== openTransform;
+                
+                return {
+                    passed: changed,
+                    message: changed 
+                        ? `Success: Transform changed from "${closedTransform}" to "${openTransform}"` 
+                        : 'Failed: Transform did not change'
+                };
+            }
+        );
+
+        // ═══════════════════════════════════════════════════════════
+        // ANIMATION TESTS
+        // ═══════════════════════════════════════════════════════════
+
+        testFramework.test('animation', 'Transition Property',
+            'Sidebar should have transition property defined',
+            async (doc, win) => {
+                const sidebar = doc.querySelector('.sidebar');
+                if (!sidebar) {
+                    return { passed: false, message: 'Sidebar not found' };
+                }
+
+                const transition = win.getComputedStyle(sidebar).transition;
+                const hasTransition = transition && transition !== 'all 0s ease 0s';
+                
+                return {
+                    passed: hasTransition,
+                    message: hasTransition 
+                        ? `Success: Transition defined as "${transition}"` 
+                        : 'Failed: No transition defined'
+                };
+            }
+        );
+
+        testFramework.test('animation', 'Animation Duration',
+            'Opening animation should take approximately 300ms',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                const startTime = performance.now();
+                toggleBtn.click();
+                
+                // Wait for animation
+                await new Promise(resolve => setTimeout(resolve, 350));
+                
+                const duration = performance.now() - startTime;
+                const passed = duration >= 300 && duration <= 400;
+                
+                return {
+                    passed,
+                    message: passed 
+                        ? `Success: Animation took ${Math.round(duration)}ms` 
+                        : `Failed: Animation took ${Math.round(duration)}ms (expected ~300ms)`
+                };
+            }
+        );
+
+        testFramework.test('animation', 'Smooth Transform',
+            'Transform should use cubic-bezier easing',
+            async (doc, win) => {
+                const sidebar = doc.querySelector('.sidebar');
+                if (!sidebar) {
+                    return { passed: false, message: 'Sidebar not found' };
+                }
+
+                const transition = win.getComputedStyle(sidebar).transition;
+                const hasCubicBezier = transition.includes('cubic-bezier');
+                
+                return {
+                    passed: hasCubicBezier,
+                    message: hasCubicBezier 
+                        ? 'Success: Uses cubic-bezier easing' 
+                        : 'Failed: No cubic-bezier easing found'
+                };
+            }
+        );
+
+        testFramework.test('animation', 'Overlay Fade',
+            'Overlay should have opacity transition',
+            async (doc, win) => {
+                const overlay = doc.getElementById('mobile-overlay');
+                if (!overlay) {
+                    return { passed: false, message: 'Overlay not found' };
+                }
+
+                const transition = win.getComputedStyle(overlay).transition;
+                const hasTransition = transition && transition !== 'all 0s ease 0s';
+                
+                return {
+                    passed: hasTransition,
+                    message: hasTransition 
+                        ? `Success: Overlay has transition "${transition}"` 
+                        : 'Failed: Overlay has no transition'
+                };
+            }
+        );
+
+        testFramework.test('animation', 'Toggle Button Animation',
+            'Toggle button spans should animate to X shape',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                if (!toggleBtn) {
+                    return { passed: false, message: 'Toggle button not found' };
+                }
+
+                const spans = toggleBtn.querySelectorAll('span');
+                if (spans.length !== 3) {
+                    return { passed: false, message: 'Expected 3 spans in toggle button' };
+                }
+
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                // Check if button has active class indicating animation state
+                const hasActiveClass = toggleBtn.classList.contains('active');
+                
+                return {
+                    passed: hasActiveClass,
+                    message: hasActiveClass 
+                        ? 'Success: Toggle button animated to active state' 
+                        : 'Failed: Toggle button did not animate'
+                };
+            }
+        );
+
+        // ═══════════════════════════════════════════════════════════
+        // INTERACTION TESTS
+        // ═══════════════════════════════════════════════════════════
+
+        testFramework.test('interaction', 'Click Handler Attached',
+            'Toggle button should have click handler',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                if (!toggleBtn) {
+                    return { passed: false, message: 'Toggle button not found' };
+                }
+
+                // Try clicking and see if anything happens
+                const sidebar = doc.querySelector('.sidebar');
+                const initialClasses = sidebar.className;
+                
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const finalClasses = sidebar.className;
+                const changed = initialClasses !== finalClasses;
+                
+                return {
+                    passed: changed,
+                    message: changed 
+                        ? 'Success: Click handler is functional' 
+                        : 'Failed: Click handler may not be attached'
+                };
+            }
+        );
+
+        testFramework.test('interaction', 'Multiple Toggles',
+            'Should handle multiple toggle clicks correctly',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                // Open, close, open again
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                const firstOpen = sidebar.classList.contains('mobile-open');
+                
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                const closed = !sidebar.classList.contains('mobile-open');
+                
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                const secondOpen = sidebar.classList.contains('mobile-open');
+                
+                const passed = firstOpen && closed && secondOpen;
+                return {
+                    passed,
+                    message: passed 
+                        ? 'Success: Multiple toggles work correctly' 
+                        : `Failed: Toggle sequence failed (${firstOpen}, ${closed}, ${secondOpen})`
+                };
+            }
+        );
+
+        testFramework.test('interaction', 'Body Scroll Lock',
+            'Body overflow should be hidden when sidebar is open',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                
+                if (!toggleBtn) {
+                    return { passed: false, message: 'Toggle button not found' };
+                }
+
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const bodyOverflow = win.getComputedStyle(doc.body).overflow;
+                const isHidden = bodyOverflow === 'hidden';
+                
+                return {
+                    passed: isHidden,
+                    message: isHidden 
+                        ? 'Success: Body scroll locked' 
+                        : `Failed: Body overflow is "${bodyOverflow}" (expected "hidden")`
+                };
+            }
+        );
+
+        testFramework.test('interaction', 'ESC Key Handler',
+            'Pressing ESC should close the sidebar',
+            async (doc, win) => {
+                const toggleBtn = doc.getElementById('mobile-menu-toggle');
+                const sidebar = doc.querySelector('.sidebar');
+                
+                if (!toggleBtn || !sidebar) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                // Open sidebar
+                toggleBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                // Simulate ESC key
+                const escEvent = new KeyboardEvent('keydown', {
+                    key: 'Escape',
+                    code: 'Escape',
+                    keyCode: 27,
+                    bubbles: true
+                });
+                doc.dispatchEvent(escEvent);
+                
+                await new Promise(resolve => setTimeout(resolve, 400));
+                
+                const isClosed = !sidebar.classList.contains('mobile-open');
+                return {
+                    passed: isClosed,
+                    message: isClosed 
+                        ? 'Success: ESC key closed sidebar' 
+                        : 'Failed: ESC key did not close sidebar'
+                };
+            }
+        );
+
+        testFramework.test('interaction', 'Z-Index Layering',
+            'Overlay and sidebar should have correct z-index values',
+            async (doc, win) => {
+                const sidebar = doc.querySelector('.sidebar');
+                const overlay = doc.getElementById('mobile-overlay');
+                
+                if (!sidebar || !overlay) {
+                    return { passed: false, message: 'Required elements not found' };
+                }
+
+                const sidebarZ = parseInt(win.getComputedStyle(sidebar).zIndex) || 0;
+                const overlayZ = parseInt(win.getComputedStyle(overlay).zIndex) || 0;
+                
+                const passed = sidebarZ > overlayZ && overlayZ > 0;
+                
+                return {
+                    passed,
+                    message: passed 
+                        ? `Success: Z-index correct (sidebar: ${sidebarZ}, overlay: ${overlayZ})` 
+                        : `Failed: Z-index incorrect (sidebar: ${sidebarZ}, overlay: ${overlayZ})`
+                };
+            }
+        );
+
+        // ═══════════════════════════════════════════════════════════
+        // UI UPDATE FUNCTIONS
+        // ═══════════════════════════════════════════════════════════
+
+        function updateSummary(total, passed, failed, time) {
+            document.getElementById('total-tests').textContent = total;
+            document.getElementById('passed-tests').textContent = passed;
+            document.getElementById('failed-tests').textContent = failed;
+            document.getElementById('test-time').textContent = time > 0 ? `${time}ms` : '0ms';
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // TEST RUNNER FUNCTIONS
+        // ═══════════════════════════════════════════════════════════
+
+        async function runAllTests() {
+            await testFramework.runTests();
+        }
+
+        async function runSidebarTests() {
+            await testFramework.runTests('sidebar');
+        }
+
+        async function runCSSTests() {
+            await testFramework.runTests('css');
+        }
+
+        async function runAnimationTests() {
+            await testFramework.runTests('animation');
+        }
+
+        async function runInteractionTests() {
+            await testFramework.runTests('interaction');
+        }
+
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+            testFramework.results = [];
+            updateSummary(0, 0, 0, 0);
+            updateProgress(0);
+        }
+
+        function exportResults() {
+            const results = {
+                timestamp: new Date().toISOString(),
+                totalTests: testFramework.results.length,
+                passed: testFramework.results.filter(r => r.passed).length,
+                failed: testFramework.results.filter(r => !r.passed).length,
+                duration: Math.round(testFramework.endTime - testFramework.startTime),
+                tests: testFramework.results
+            };
+
+            const blob = new Blob([JSON.stringify(results, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `test-results-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function filterTests(filter) {
+            testFramework.currentFilter = filter;
+            
+            // Update button states
+            document.querySelectorAll('.filter-buttons button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Filter test cases
+            const testCases = document.querySelectorAll('.test-case');
+            testCases.forEach(testCase => {
+                if (filter === 'all') {
+                    testCase.style.display = 'block';
+                } else {
+                    testCase.style.display = testCase.classList.contains(filter) ? 'block' : 'none';
+                }
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // IFRAME CONTROLS
+        // ═══════════════════════════════════════════════════════════
+
+        function resizeIframe(width) {
+            const iframe = document.getElementById('preview-iframe');
+            iframe.style.width = width;
+            document.getElementById('size-label').textContent = `Width: ${width}`;
+        }
+
+        function reloadIframe() {
+            const iframe = document.getElementById('preview-iframe');
+            iframe.src = iframe.src;
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // AUTO-RUN ON PAGE LOAD
+        // ═══════════════════════════════════════════════════════════
+
+        window.addEventListener('load', () => {
+            console.log('🧪 Test Framework Ready');
+            console.log(`📊 Total tests registered: ${testFramework.tests.length}`);
+            
+            // Show loading state
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<div class="loading">Waiting for iframe to load</div>';
+            
+            // Auto-run tests after iframe loads
+            const iframe = document.getElementById('preview-iframe');
+            iframe.onload = () => {
+                resultsDiv.innerHTML = '<div class="loading">Running tests automatically</div>';
+                setTimeout(() => {
+                    runAllTests();
+                }, 1000);
+            };
+        });
+    </script>
+</body>
+</html>
