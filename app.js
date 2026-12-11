@@ -122,13 +122,15 @@ function moveEntry(id, direction) {
 }
 
 // ═══════════════════════════════════════════════════════════
-// RENDER FILE LIST
+// RENDER FILE LIST (Smart Differential Update)
 // ═══════════════════════════════════════════════════════════
 
 function renderList() {
-    fileListEl.querySelectorAll(".file-item").forEach(el => el.remove());
+    const existingItems = Array.from(fileListEl.querySelectorAll(".file-item"));
 
     if (entries.length === 0) {
+        // Only remove items if we need to
+        existingItems.forEach(el => el.remove());
         emptyMsg.style.display = "flex";
         updateCounts();
         return;
@@ -136,69 +138,137 @@ function renderList() {
 
     emptyMsg.style.display = "none";
     const sorted = getSortedEntries();
+    
+    // Create a map of existing items by data-id
+    const existingMap = new Map();
+    existingItems.forEach(item => {
+        const id = item.dataset.entryId;
+        if (id) existingMap.set(id, item);
+    });
+
+    // Track which items we've used
+    const usedIds = new Set();
 
     sorted.forEach((entry, i) => {
-        const row = document.createElement("div");
-        row.className = "file-item" + (entry.checked ? "" : " unchecked");
+        const entryId = String(entry.id);
+        usedIds.add(entryId);
         
-        // Reorder buttons
-        const reorder = document.createElement("div");
-        reorder.className = "file-reorder";
-        const btnUp = document.createElement("button");
-        btnUp.innerHTML = "▲";
-        btnUp.disabled = i === 0;
-        btnUp.addEventListener("click", () => moveEntry(entry.id, -1));
+        let row = existingMap.get(entryId);
+        const isNew = !row;
         
-        const btnDown = document.createElement("button");
-        btnDown.innerHTML = "▼";
-        btnDown.disabled = i === sorted.length - 1;
-        btnDown.addEventListener("click", () => moveEntry(entry.id, 1));
+        if (isNew) {
+            row = createFileItem(entry, i, sorted.length);
+        } else {
+            updateFileItem(row, entry, i, sorted.length);
+        }
         
-        reorder.appendChild(btnUp);
-        reorder.appendChild(btnDown);
+        // Ensure correct position
+        const currentChild = fileListEl.children[i];
+        if (currentChild !== row) {
+            if (isNew) {
+                if (currentChild) {
+                    fileListEl.insertBefore(row, currentChild);
+                } else {
+                    fileListEl.appendChild(row);
+                }
+            } else {
+                fileListEl.insertBefore(row, currentChild);
+            }
+        }
+    });
 
-        // Checkbox
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.className = "file-check";
-        cb.checked = entry.checked;
-        cb.addEventListener("change", () => {
-            entry.checked = cb.checked;
-            row.classList.toggle("unchecked", !cb.checked);
-            updateCounts();
-        });
-
-        // Filename
-        const name = document.createElement("span");
-        name.className = "file-name";
-        name.textContent = entry.file.webkitRelativePath || entry.file.name;
-        name.title = entry.file.webkitRelativePath || entry.file.name;
-
-        // Extension badge
-        const ext = getExtension(entry.file.name);
-        const extBadge = document.createElement("span");
-        extBadge.className = "file-ext";
-        extBadge.textContent = ext || "—";
-
-        // Remove button
-        const rm = document.createElement("button");
-        rm.className = "file-remove";
-        rm.innerHTML = "✕";
-        rm.title = "Remove";
-        rm.addEventListener("click", () => {
-            entries = entries.filter(e => e.id !== entry.id);
-            renderList();
-        });
-
-        row.appendChild(reorder);
-        row.appendChild(cb);
-        row.appendChild(name);
-        row.appendChild(extBadge);
-        row.appendChild(rm);
-        fileListEl.appendChild(row);
+    // Remove items that are no longer in entries
+    existingItems.forEach(item => {
+        const id = item.dataset.entryId;
+        if (id && !usedIds.has(id)) {
+            item.remove();
+        }
     });
 
     updateCounts();
+}
+
+function createFileItem(entry, index, total) {
+    const row = document.createElement("div");
+    row.className = "file-item" + (entry.checked ? "" : " unchecked");
+    row.dataset.entryId = entry.id;
+    
+    // Reorder buttons
+    const reorder = document.createElement("div");
+    reorder.className = "file-reorder";
+    const btnUp = document.createElement("button");
+    btnUp.innerHTML = "▲";
+    btnUp.disabled = index === 0;
+    btnUp.addEventListener("click", () => moveEntry(entry.id, -1));
+    
+    const btnDown = document.createElement("button");
+    btnDown.innerHTML = "▼";
+    btnDown.disabled = index === total - 1;
+    btnDown.addEventListener("click", () => moveEntry(entry.id, 1));
+    
+    reorder.appendChild(btnUp);
+    reorder.appendChild(btnDown);
+
+    // Checkbox
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "file-check";
+    cb.checked = entry.checked;
+    cb.addEventListener("change", () => {
+        entry.checked = cb.checked;
+        row.classList.toggle("unchecked", !cb.checked);
+        updateCounts();
+    });
+
+    // Filename
+    const name = document.createElement("span");
+    name.className = "file-name";
+    name.textContent = entry.file.webkitRelativePath || entry.file.name;
+    name.title = entry.file.webkitRelativePath || entry.file.name;
+
+    // Extension badge
+    const ext = getExtension(entry.file.name);
+    const extBadge = document.createElement("span");
+    extBadge.className = "file-ext";
+    extBadge.textContent = ext || "—";
+
+    // Remove button
+    const rm = document.createElement("button");
+    rm.className = "file-remove";
+    rm.innerHTML = "✕";
+    rm.title = "Remove";
+    rm.addEventListener("click", () => {
+        entries = entries.filter(e => e.id !== entry.id);
+        renderList();
+    });
+
+    row.appendChild(reorder);
+    row.appendChild(cb);
+    row.appendChild(name);
+    row.appendChild(extBadge);
+    row.appendChild(rm);
+    
+    return row;
+}
+
+function updateFileItem(row, entry, index, total) {
+    // Update checked state
+    row.className = "file-item" + (entry.checked ? "" : " unchecked");
+    
+    // Update checkbox
+    const cb = row.querySelector(".file-check");
+    if (cb && cb.checked !== entry.checked) {
+        cb.checked = entry.checked;
+    }
+    
+    // Update reorder buttons
+    const reorder = row.querySelector(".file-reorder");
+    if (reorder) {
+        const btnUp = reorder.children[0];
+        const btnDown = reorder.children[1];
+        if (btnUp) btnUp.disabled = index === 0;
+        if (btnDown) btnDown.disabled = index === total - 1;
+    }
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -11,3 +11,9 @@ preview.png
 smoke_preview.png
 .vercel
 .env*
+preview_desktop.png
+preview_mobile.png
+screenshot-*.png
+STAGE*_QA*.md
+final-qa-check.*
+qa-check*.*
